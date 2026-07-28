@@ -1,0 +1,6 @@
+HBRK|1|0
+ENTRY|1|LOAD|0|marina|010203
+LABEL|1|north-pier
+LINK|1|1|2
+END
+
