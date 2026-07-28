@@ -7,6 +7,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "harborbook/services.hpp"
 
 namespace harborbook {
 
@@ -70,6 +71,18 @@ struct Document {
     RouteTable routes;
     std::unordered_map<uint32_t, std::size_t> entry_positions;
     std::vector<std::string> notices;
+    ArchiveSummary archive;
+    AuditReport audit;
+    LedgerSummary ledger;
+    std::vector<BerthEvent> timetable;
+    RecoveryPlan recovery;
+    OperationPlan operations;
+    BookMetrics metrics;
+    BookSnapshot snapshot;
+    InventorySummary inventory;
+    std::vector<ManifestRow> manifest;
+    IntegrityReport integrity;
+    History history;
 };
 
 uint32_t read_number(const std::string& text);
@@ -86,4 +99,3 @@ std::string write_report(const Document& document);
 std::string write_json(const Document& document);
 
 } // namespace harborbook
-

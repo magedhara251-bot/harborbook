@@ -10,5 +10,9 @@ int main() {
     assert(document.entries.size() == 1);
     assert(document.labels.size() == 1);
     assert(document.routes.links.size() == 1);
+    assert(document.archive.rows.size() == 1);
+    assert(document.ledger.lines.size() == 1);
+    assert(document.timetable.size() == 1);
+    assert(document.integrity.intact);
+    assert(document.history.items.size() >= 2);
 }
-

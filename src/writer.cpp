@@ -10,6 +10,10 @@ std::string write_report(const Document& document) {
     out << "entries: " << document.entries.size() << "\n";
     out << "labels: " << document.labels.size() << "\n";
     out << "links: " << document.routes.links.size() << "\n";
+    out << "audit findings: " << document.audit.findings.size() << "\n";
+    out << "ledger lines: " << document.ledger.lines.size() << "\n";
+    out << "timetable events: " << document.timetable.size() << "\n";
+    out << "work orders: " << document.operations.orders.size() << "\n";
     return out.str();
 }
 
@@ -22,4 +26,3 @@ std::string write_json(const Document& document) {
 }
 
 } // namespace harborbook
-

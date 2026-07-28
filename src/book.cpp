@@ -72,8 +72,19 @@ void rebuild_document(Document& document) {
     for (std::size_t index = 0; index < document.entries.size(); ++index) document.entry_positions[document.entries[index].number] = index;
     document.decoded = decode_entries(document.entries);
     document.routes = build_routes(document.links, document.decoded);
+    document.archive = build_archive_summary(document);
+    document.audit = audit_document(document);
+    document.ledger = build_ledger(document);
+    document.timetable = build_timetable(document);
+    document.recovery = plan_recovery(document);
+    document.operations = plan_operations(document, document.timetable);
+    document.metrics = collect_metrics(document);
+    document.snapshot = make_snapshot(document);
+    document.inventory = build_inventory(document);
+    document.manifest = make_manifest(document);
+    document.integrity = inspect_integrity(document);
+    document.history = build_history(document);
     review_document(document);
 }
 
 } // namespace harborbook
-
