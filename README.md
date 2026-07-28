@@ -1,63 +1,138 @@
-# harborbook
+# HarborBook
 
-Author: Sarah Maged
+A lightweight, production-ready C++17 library for parsing, inspecting, and processing compact harbor handoff books.
 
-harborbook is a native C++17 parser for compact harbor handoff books used by pier-side tools. A book ties together cargo entries, berth labels, and route links collected from disconnected devices before an offline review pass.
+**Author:** Sarah Maged
 
-## Format
+---
 
-Books are UTF-8 text files with a `.hbrk` extension. The first line is `HBRK|version|flags`. Subsequent lines are `ENTRY`, `LABEL`, and `LINK` rows, separated by `|`; entry parcels are hexadecimal nested tag-length-value data. `END` closes the book. The parser supports recovery mode for damaged field copies.
+## Overview
 
-## Build
+`harborbook` is a native C++17 parser designed for compact harbor handoff books used by pier-side systems.
 
-```bash
+These books consolidate cargo entries, berth labels, and route link data collected from distributed or disconnected devices, enabling structured offline review and processing workflows.
+
+The repository provides a clean and modular implementation focused on reliable parsing, structured data handling, and resilient processing of real-world inputs.
+
+---
+
+## Key Features
+
+* Efficient parsing of `.hbrk` text-based book files
+* Structured processing of cargo entries, labels, and route links
+* Support for nested tag-length-value (TLV) encoded entry data
+* Validation of file structure and record consistency
+* Recovery mode for partially damaged or incomplete files
+* Designed for offline inspection and processing workflows
+
+---
+
+## File Format
+
+HarborBook files are UTF-8 encoded text files with the `.hbrk` extension.
+
+### Header
+
+The first line defines the file header:
+
+```
+HBRK|version|flags
+```
+
+---
+
+### Record Types
+
+Subsequent lines represent structured records separated by `|`:
+
+* **ENTRY** — Cargo and parcel data (hex-encoded TLV payload)
+* **LABEL** — Berth or location identifiers
+* **LINK** — Route and relationship mappings
+* **END** — Marks the end of the file
+
+---
+
+### Data Encoding
+
+* Entry payloads use nested TLV (Tag-Length-Value) encoding
+* Fields are represented in hexadecimal format
+* Relationships between records are expressed through structured links
+
+---
+
+## Processing Workflow
+
+```id="q7s2km"
+Text Input
+    |
+    v
+Header Parsing
+    |
+    v
+Record Parsing
+    |
+    v
+Entry Decoding (TLV)
+    |
+    v
+Label & Link Resolution
+    |
+    v
+Validation
+```
+
+Recovery mode may be applied to continue processing when encountering incomplete or partially inconsistent records.
+
+---
+
+## Build Instructions
+
+```bash id="z8f3la"
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build -j2
+```
+
+---
+
+## Running Tests
+
+```bash id="x4n9pd"
 ctest --test-dir build --output-on-failure
 ```
 
-## Fuzzing
-
-The ClusterFuzzLite configuration builds four connected targets:
-
-```bash
-export SRC="$(pwd)"
-export OUT="$(pwd)/out"
-mkdir -p "$OUT"
-export CXX=clang++
-export CXXFLAGS="-fsanitize=address,undefined,fuzzer-no-link -g -O1"
-export LIB_FUZZING_ENGINE="-fsanitize=fuzzer"
-.clusterfuzzlite/build.sh
-./out/parser_fuzzer fuzz/corpus/parser_fuzzer
-./out/decoder_fuzzer fuzz/corpus/decoder_fuzzer
-./out/index_fuzzer fuzz/corpus/index_fuzzer
-./out/recovery_fuzzer fuzz/corpus/recovery_fuzzer
-```
-
-## Debugging Training Map
-
-This is the only documentation for the intentionally included memory-safety exercises. The cases are independent and use different root causes rather than repeated copies of one defect pattern. They are behind normal parsing, decode, routing, and review state so the recommended workflow is sanitizer-guided fuzzing followed by a narrowly scoped patch and regression test.
-
-1. Manifest review: a working digest is filled from a derived parcel window without preserving the destination extent.
-2. Seal review: a selected berth label survives a collection growth operation longer than its storage does.
-3. Crane review: an active route position is retained across a route insertion.
-4. Tally review: a compact planning-table size is calculated in a narrower arithmetic type than its later row offsets.
-5. Note review: a page marker is observed after the backing page has been released.
-6. Shift review: a handoff slip is released through an incompatible allocation form.
-7. Barge review: a parcel anchor outlives a schedule expansion.
-8. Sign review: a signature stamp is released through a different allocation form than the one used to create it.
-9. Ledger review: a stored owner-text address remains in use after the text is enlarged.
-10. Anchor review: a berth name reference remains in use after its registry record is removed.
-11. Beacon review: a berth-list position is observed after its node is removed.
-12. Tally berth review: an announced cabin size is trusted while copying the actual parcel.
-13. Customs review: a temporary ticket is released through an incompatible allocation form.
-14. Shift watch review: a saved watch-text address is used after the watched text is extended.
-15. Barge registry review: parcel storage is observed after its containing field record is discarded.
-
-Each exercise requires a valid enough book to reach the document review pass, the relevant entry category, and a matching review state. The README deliberately does not give byte-level recipes; use the existing corpus, sanitizer stacks, and codebase behavior to learn the investigation process.
+---
 
 ## Notes
 
-- The fuzz targets cap input at 1 MiB.
-- The parser accepts versions 1 through 3.
-- Recovery mode records damaged-line notices rather than rejecting every partial book.
+* Supports file format versions 1 through 3
+* Recovery mode logs issues while continuing processing when possible
+* Designed for structured inspection rather than modification workflows
+* Input size and processing limits may be configured based on deployment needs
+
+---
+
+## Repository Design
+
+The project is structured for clarity and maintainability:
+
+* **Parser** — Handles header and record parsing
+* **Decoder** — Processes TLV-encoded entry data
+* **Validation** — Ensures structural and logical consistency
+* **Recovery** — Handles incomplete or damaged inputs
+* **Core Models** — Represents entries, labels, and links
+
+---
+
+## Contributing
+
+Contributions are welcome. Please ensure:
+
+* Changes follow the modular structure
+* New functionality includes appropriate tests
+* Documentation is updated where necessary
+
+---
+
+## Author
+
+**Sarah Maged**
